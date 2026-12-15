@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* Token desain SIMPRES — palet 2026-12-14 (gambar acuan Della): Navy #0B2D5B · Hijau #237A57 · Biru #168AAD · Terang #F5F7FA;
+   identitas Jalan = abu #525B65, Irigasi = biru #168AAD; status Baik/Selesai #237A57 · Sedang/Dalam pengerjaan #F4B740 ·
+   Rusak #DC4545 · Belum #98A2B3; netral teks #172B4D / #667085, garis #D0D5DD, latar #F5F7FA, kartu #FFFFFF.
+   Nama token lama dipertahankan supaya semua komponen ikut berganti: aspal = teks utama, kapur = latar,
+   pemprov = warna utama (navy), irigasi = identitas irigasi, jalan = identitas jalan, rambu = merah, marka = kuning.
+   Skala Tailwind slate/green/amber/red/blue/violet ditimpa agar kelas bawaan (bg-green-50, text-amber-900, …) memakai palet yang sama. */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --color-aspal: #172B4D;
+  --color-aspal-terang: #24406B;
+  --color-kapur: #F5F7FA;
+  --color-garis: #D0D5DD;
+  --color-redup: #667085;
+  --color-pemprov: #0B2D5B;
+  --color-pemprov-gelap: #071F40;
+  --color-pemprov-muda: #E8EEF7;
+  --color-jalan: #525B65;
+  --color-jalan-gelap: #3B424A;
+  --color-jalan-muda: #EDEFF1;
+  --color-irigasi: #168AAD;
+  --color-irigasi-gelap: #11708D;
+  --color-irigasi-muda: #E6F4F8;
+  --color-hijau: #237A57;
+  --color-marka: #F4B740;
+  --color-rambu: #DC4545;
+
+  /* netral (abu kebiruan): 300 = garis #D0D5DD, 400 = belum #98A2B3, 500 = teks sekunder #667085, 900 = teks utama #172B4D */
+  --color-slate-50: #F5F7FA;  --color-slate-100: #EEF1F5; --color-slate-200: #E1E5EB; --color-slate-300: #D0D5DD;
+  --color-slate-400: #98A2B3; --color-slate-500: #667085; --color-slate-600: #4C5668; --color-slate-700: #344054;
+  --color-slate-800: #1F2A44; --color-slate-900: #172B4D; --color-slate-950: #0E1A30;
+  /* hijau: 600 = #237A57 (baik/selesai) */
+  --color-green-50: #EBF6F0;  --color-green-100: #D3EDDF; --color-green-200: #A9DBC1; --color-green-300: #74C29C;
+  --color-green-400: #45A57A; --color-green-500: #2E8D65; --color-green-600: #237A57; --color-green-700: #1D6648;
+  --color-green-800: #17513A; --color-green-900: #123F2E;
+  /* kuning: 400 = #F4B740 (sedang/dalam pengerjaan) */
+  --color-amber-50: #FEF8EA;  --color-amber-100: #FDEFC9; --color-amber-200: #FADF94; --color-amber-300: #F7CB62;
+  --color-amber-400: #F4B740; --color-amber-500: #E39E1B; --color-amber-600: #B97A0E; --color-amber-700: #8F5D0E;
+  --color-amber-800: #6F4810; --color-amber-900: #5A3B10;
+  /* merah: 500 = #DC4545 (rusak/galat) */
+  --color-red-50: #FDF0F0;    --color-red-100: #FADADA;   --color-red-200: #F4B5B5;   --color-red-300: #EB8A8A;
+  --color-red-400: #E26363;   --color-red-500: #DC4545;   --color-red-600: #C23434;   --color-red-700: #A12A2A;
+  --color-red-800: #822424;   --color-red-900: #6B2020;
+  /* biru: 600 = #168AAD (biru utama) */
+  --color-blue-50: #E8F5F9;   --color-blue-100: #CDEAF2;  --color-blue-200: #9DD4E5;  --color-blue-300: #64B9D3;
+  --color-blue-400: #36A1C2;  --color-blue-500: #1C93B8;  --color-blue-600: #168AAD;  --color-blue-700: #11708D;
+  --color-blue-800: #0F5A71;  --color-blue-900: #0D4A5D;
+  /* "violet" dipakai untuk rencana (isian admin) → disamakan dengan navy, 700 = #0B2D5B */
+  --color-violet-50: #EDF1F7; --color-violet-100: #D9E2EF; --color-violet-200: #B3C4DD; --color-violet-300: #8299BF;
+  --color-violet-400: #4F6A98; --color-violet-500: #2B4A7C; --color-violet-600: #173C6E; --color-violet-700: #0B2D5B;
+  --color-violet-800: #082448; --color-violet-900: #061B37;
+  /* oranye (peringatan) → #F59E0B */
+  --color-orange-50: #FEF5E7; --color-orange-600: #C77A06;
+
+  /* teks pilihan filter yang kepanjangan berjalan saat di-hover (components/ui.jsx → Pilih) */
+  --animate-geser: geser 4s ease-in-out infinite alternate;
+  @keyframes geser {
+    0%, 15% { transform: translateX(0); }
+    85%, 100% { transform: translateX(var(--geser, 0)); }
+  }
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-kapur font-sans text-aspal antialiased; }
+
+.field {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-aspal outline-none transition-shadow;
+}
+.field:focus-visible { @apply border-pemprov ring-4 ring-pemprov/15; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-pemprov) 55%, transparent); outline-offset: 2px; }
+.field:focus-visible { outline: none; }
+.kartu { @apply rounded-2xl border border-garis bg-white; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Kontrol peta MapLibre disamakan dengan kartu aplikasi */
+.maplibregl-ctrl-group { border-radius: 12px !important; box-shadow: 0 4px 16px rgba(23,43,77,.12) !important; overflow: hidden; }
+.maplibregl-ctrl-group button { width: 34px !important; height: 34px !important; }
+.maplibregl-ctrl-scale { border-color: #667085 !important; color: #344054 !important; background: rgba(255,255,255,.85) !important; border-radius: 0 0 4px 4px; }

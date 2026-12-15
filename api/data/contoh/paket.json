@@ -1,0 +1,202 @@
+[
+  {
+    "kode": "MYC-CONTOH-01",
+    "nama": "Preservasi Jalan Maros – Pangkajene dan Pangkajene – Barru",
+    "ruas": [
+      "C-001",
+      "C-002"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2026,
+    "kontraktor": "PT Contoh Karya Utama",
+    "nilai_kontrak": 25000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": "selesai"
+  },
+  {
+    "kode": "MYC-CONTOH-02",
+    "nama": "Preservasi Jalan Barru – Parepare",
+    "ruas": [
+      "C-003"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2026,
+    "kontraktor": "PT Contoh Jaya Konstruksi",
+    "nilai_kontrak": 62000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": "selesai"
+  },
+  {
+    "kode": "MYC-CONTOH-03",
+    "nama": "Preservasi Jalan Parepare – Pinrang",
+    "ruas": [
+      "C-004"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "CV Contoh Mandiri",
+    "nilai_kontrak": 99000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 2.5
+  },
+  {
+    "kode": "MYC-CONTOH-04",
+    "nama": "Preservasi Jalan Parepare – Sidrap dan Sidrap – Sengkang",
+    "ruas": [
+      "C-005",
+      "C-006"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Beton Nusantara",
+    "nilai_kontrak": 26000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 1.2
+  },
+  {
+    "kode": "MYC-CONTOH-05",
+    "nama": "Preservasi Jalan Sengkang – Watampone",
+    "ruas": [
+      "C-007"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Marga Persada",
+    "nilai_kontrak": 63000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": -6.5
+  },
+  {
+    "kode": "MYC-CONTOH-06",
+    "nama": "Preservasi Jalan Watansoppeng – Sengkang",
+    "ruas": [
+      "C-008"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2026,
+    "kontraktor": "PT Contoh Karya Utama",
+    "nilai_kontrak": 100000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 0.4
+  },
+  {
+    "kode": "MYC-CONTOH-07",
+    "nama": "Preservasi Jalan Barru – Watansoppeng",
+    "ruas": [
+      "C-009"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Jaya Konstruksi",
+    "nilai_kontrak": 27000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": -14.8
+  },
+  {
+    "kode": "MYC-CONTOH-08",
+    "nama": "Preservasi Jalan Watampone – Sinjai",
+    "ruas": [
+      "C-010"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "CV Contoh Mandiri",
+    "nilai_kontrak": 64000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": -3.2
+  },
+  {
+    "kode": "MYC-CONTOH-09",
+    "nama": "Preservasi Jalan Sinjai – Bulukumba dan Bulukumba – Bantaeng",
+    "ruas": [
+      "C-011",
+      "C-012"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Beton Nusantara",
+    "nilai_kontrak": 101000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 3.8
+  },
+  {
+    "kode": "MYC-CONTOH-10",
+    "nama": "Preservasi Jalan Bantaeng – Jeneponto",
+    "ruas": [
+      "C-013"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Marga Persada",
+    "nilai_kontrak": 28000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": -8.9
+  },
+  {
+    "kode": "MYC-CONTOH-11",
+    "nama": "Preservasi Jalan Jeneponto – Takalar dan Takalar – Sungguminasa",
+    "ruas": [
+      "C-014",
+      "C-015"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Karya Utama",
+    "nilai_kontrak": 65000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 0.9
+  },
+  {
+    "kode": "MYC-CONTOH-12",
+    "nama": "Preservasi Jalan Sungguminasa – Malino",
+    "ruas": [
+      "C-016"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2026,
+    "kontraktor": "PT Contoh Jaya Konstruksi",
+    "nilai_kontrak": 102000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": -17.5
+  },
+  {
+    "kode": "MYC-CONTOH-13",
+    "nama": "Preservasi Jalan Pinrang – Enrekang",
+    "ruas": [
+      "C-017"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "CV Contoh Mandiri",
+    "nilai_kontrak": 29000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 1.6
+  },
+  {
+    "kode": "MYC-CONTOH-14",
+    "nama": "Preservasi Jalan Enrekang – Makale dan Makale – Rantepao",
+    "ruas": [
+      "C-018",
+      "C-019"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Beton Nusantara",
+    "nilai_kontrak": 66000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": -4.4
+  },
+  {
+    "kode": "MYC-CONTOH-15",
+    "nama": "Preservasi Jalan Rantepao – Palopo",
+    "ruas": [
+      "C-020"
+    ],
+    "tahun_mulai": 2025,
+    "tahun_selesai": 2027,
+    "kontraktor": "PT Contoh Marga Persada",
+    "nilai_kontrak": 103000000000,
+    "sumber_dana": "APBD Provinsi (contoh)",
+    "profil": 2.1
+  }
+]

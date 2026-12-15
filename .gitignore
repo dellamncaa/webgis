@@ -1,0 +1,29 @@
+# Dependensi & hasil build
+node_modules/
+dist/
+.vite/
+
+# Rahasia & berkas lokal
+.env
+.env.*
+!.env.example
+logs/
+uploads/
+*.log
+
+# Data klien (tidak pernah di-commit)
+data/raw/
+
+# Catatan kerja internal (tetap di laptop, tidak dipublikasikan)
+CLAUDE.md
+Claude outputs/
+.superpowers/
+docs/*
+!docs/panduan-pengguna.md
+
+# Lain-lain
+package-lock.json
+!api/package-lock.json
+!web/package-lock.json
+.DS_Store
+Thumbs.db
