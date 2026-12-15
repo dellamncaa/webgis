@@ -53,7 +53,8 @@ Buka `api/.env`, lalu isi paling tidak:
 - `SESSION_SECRET` dengan hasil perintah `node -e` di atas
 - `DATABASE_URL` sesuai database pada langkah 1
 - `ISERVER_URL`, `ISERVER_USER`, dan `ISERVER_PASSWORD` untuk akun iServer khusus aplikasi
-- `SEED_ADMIN_PASSWORD` sebagai password awal akun `admin` (minimal 10 karakter)
+- `SEED_ADMIN_PASSWORD` sebagai password awal akun `admin` untuk admin Bappelitbangda (minimal 10 karakter)
+- `SEED_ADMIN_SM_PASSWORD` sebagai password awal akun `admin_sm` untuk administrator sistem dari SuperMap Indonesia (minimal 10 karakter, opsional)
 
 Bila belum ada iServer, ubah `GEO_SOURCE=file` agar garis ruas dibaca dari data contoh. `ISERVER_URL`,
 `ISERVER_USER`, dan `ISERVER_PASSWORD` tetap perlu diisi dengan nilai apa saja.
@@ -74,7 +75,7 @@ npm install
 ```powershell
 cd api
 npm run db:migrate
-npm run db:seed:admin
+npm run db:seed:admin      # akun admin, dan admin_sm bila SEED_ADMIN_SM_PASSWORD diisi
 npm run db:seed:contoh     # opsional: paket dan ruas contoh
 npm run db:seed:pengguna   # opsional: akun demo pemantau dan pengawas, memakai SEED_DEMO_PASSWORD
 ```

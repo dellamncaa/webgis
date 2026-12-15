@@ -11,6 +11,7 @@ const schema = z.object({
   ISERVER_CLIENT_TYPE: z.string().default('RequestIP'),
   ISERVER_TOKEN_MINUTES: z.coerce.number().int().min(10).default(60),
   SEED_ADMIN_PASSWORD: z.string().optional(),
+  SEED_ADMIN_SM_PASSWORD: z.string().optional(), // akun admin_sm (administrator sistem, SuperMap)
   // Sumber geometri peta: 'iserver' (REST Data Service) atau 'file' (GeoJSON contoh, dipakai test)
   GEO_SOURCE: z.enum(['iserver', 'file']).default('iserver'),
   ISERVER_DATA_SERVICE: z.string().regex(/^[\w-]+$/, 'ISERVER_DATA_SERVICE hanya huruf/angka/_/-').default('simpres_pg'),
@@ -61,5 +62,6 @@ export function loadConfig(env = process.env) {
       datasetTitikIrigasi: e.ISERVER_DATASET_TITIK_IRIGASI,
     },
     seedAdminPassword: e.SEED_ADMIN_PASSWORD,
+    seedAdminSmPassword: e.SEED_ADMIN_SM_PASSWORD,
   };
 }

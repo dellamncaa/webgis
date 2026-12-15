@@ -11,6 +11,9 @@ maupun ponsel melalui peramban (Chrome, Edge, Firefox, atau Safari).
 | Pengawas | Mengisi realisasi fisik bulanan untuk ruas jalan atau saluran irigasi pada paket yang ditugaskan. |
 | Admin | Semua akses pemantau, ditambah mengelola akun, penugasan paket, rencana fisik, geometri garis, dan koreksi realisasi. |
 
+Ada dua akun admin bawaan dengan hak yang sama: `admin` dipegang Bappelitbangda, dan `admin_sm` dipegang
+SuperMap Indonesia sebagai administrator sistem.
+
 Akun dibuat oleh admin. Bila lupa password, silakan hubungi admin untuk mengatur ulang.
 
 ## Masuk dan keluar
