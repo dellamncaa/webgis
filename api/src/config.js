@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const schema = z.object({
-  PORT: z.coerce.number().int().positive().default(3000),
+  PORT: z.coerce.number().int().positive().default(5070),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   SESSION_SECRET: z.string({ error: 'SESSION_SECRET wajib diisi' }).min(32, 'SESSION_SECRET minimal 32 karakter'),
   DATABASE_URL: z.string({ error: 'DATABASE_URL wajib diisi' }).min(1, 'DATABASE_URL wajib diisi'),

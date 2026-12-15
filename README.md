@@ -125,7 +125,7 @@ npm start
 ```
 
 Atur `NODE_ENV=production` di `api/.env`. Dalam mode ini API juga menyajikan hasil build web, sehingga cukup satu
-port (bawaan 3000). Mode produksi harus berjalan di belakang HTTPS karena cookie login memakai atribut Secure.
+port (bawaan 5070). Mode produksi harus berjalan di belakang HTTPS karena cookie login memakai atribut Secure.
 
 ## Keamanan
 
@@ -141,8 +141,8 @@ port (bawaan 3000). Mode produksi harus berjalan di belakang HTTPS karena cookie
 |---|---|
 | `Konfigurasi .env tidak valid` | Ada isian `api/.env` yang kosong atau salah format. Pesan error menyebutkan variabelnya. |
 | `Tidak bisa terhubung ke PostgreSQL` | PostgreSQL belum berjalan atau `DATABASE_URL` salah. |
-| Halaman `localhost:3000` tidak ditemukan | Dalam mode pengembangan, web dibuka di port 5173, bukan 3000. |
-| API berhenti setelah pesan "berjalan di localhost:3000" | Port 3000 sedang dipakai proses lain. Hentikan proses tersebut, lalu jalankan ulang. |
+| Halaman `localhost:5070` tidak ditemukan | Dalam mode pengembangan, web dibuka di port 5173, bukan 5070. |
+| API berhenti setelah pesan "berjalan di localhost:5070" | Port 5070 sedang dipakai proses lain. Hentikan proses tersebut, lalu jalankan ulang. |
 | Peta dasar abu-abu | Komputer tidak bisa mengakses `tile.openstreetmap.org`. |
 | `/iserver/...` membalas 502 | `ISERVER_URL` salah, iServer tidak aktif, atau akun iServer salah. |
 | `/iserver/...` membalas 403 | Alamat layanan tidak termasuk daftar yang diizinkan. |
