@@ -75,7 +75,7 @@ export default function AppShell() {
       <nav aria-label="Menu utama"
         className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-garis bg-white px-4 py-2.5 lg:w-[248px] lg:flex-col lg:items-stretch lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-4 lg:py-[22px]">
         <div className="flex shrink-0 items-center gap-2.5 lg:px-2">
-          <img src="/logo-sulsel.svg" alt="" className="h-[34px] w-[34px]" />
+          <img src="/logo-simpres-ikon.svg" alt="" className="h-[38px] w-[38px]" />
           <div className="leading-tight">
             <p className="text-base font-extrabold tracking-tight">SIMPRES</p>
             <p className="hidden text-[11px] text-redup lg:block">Bappelitbangda Sulsel</p>
