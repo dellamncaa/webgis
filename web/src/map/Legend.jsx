@@ -6,7 +6,7 @@ function Garis({ jenis }) {
   if (jenis === 'irigasi') {
     return (
       <svg width="30" height="12" aria-hidden="true">
-        <line x1="4" y1="6" x2="26" y2="6" stroke={WARNA_JENIS.irigasi} strokeWidth="3" strokeLinecap="round" />
+        <line x1="4" y1="6" x2="26" y2="6" stroke={WARNA_JENIS.irigasi} strokeWidth="7" strokeLinecap="round" />
       </svg>
     );
   }
@@ -36,12 +36,16 @@ const Judul = ({ children }) => <p className="mb-1.5 text-[11px] font-bold track
 
 /**
  * Legenda peta (revisi 2026-12-14 sore): Status preservasi (warna) · Jenis ruas (bentuk garis, bisa ditampilkan/disembunyikan)
- * · Titik perkiraan (isi = jenis, cincin = status). `lapis` + `onLapis` = tampil/sembunyi jalan & irigasi (mode Semua) dan titik perkiraan jalan / irigasi (terpisah).
+ * · Titik perkiraan (isi = jenis, cincin = status). `lapis` + `onLapis` = tampil/sembunyi garis & titik perkiraan per jenis.
+ * 2026-12-16: `jenisAda` = jenis yang benar-benar ada di data yang tampil (mis. pengawas jalan → hanya jalan; pengawas jalan &
+ * irigasi → keduanya). Kotak centang tampil/sembunyi selalu ada, juga saat hanya satu jenis; bagian titik perkiraan selalu tampil
+ * (simbolnya tetap dijelaskan walau saat ini semua ruas sudah bergaris).
  */
-export default function Legend({ hitung = {}, titik = false, modul = 'jalan', lapis, onLapis }) {
-  const jenis = modul === 'semua' ? ['jalan', 'irigasi'] : [modul === 'irigasi' ? 'irigasi' : 'jalan'];
+export default function Legend({ hitung = {}, titik = true, modul = 'jalan', jenisAda, lapis, onLapis }) {
+  const dariModul = modul === 'semua' ? ['jalan', 'irigasi'] : [modul === 'irigasi' ? 'irigasi' : 'jalan'];
+  const jenis = jenisAda?.length ? jenisAda : dariModul;
   const label = { jalan: 'Ruas jalan', irigasi: 'Saluran irigasi' };
-  const bisaAtur = !!onLapis && jenis.length > 1;
+  const bisaAtur = !!onLapis;
   const tampil = (j) => lapis?.[j] !== false;
   return (
     <div className="pointer-events-auto w-[212px] space-y-3 rounded-2xl border border-garis/70 bg-white/95 px-4 py-3.5 text-xs text-aspal shadow-[0_8px_24px_rgba(23,43,77,.12)] backdrop-blur">

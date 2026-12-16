@@ -24,11 +24,17 @@ const zoom = (...pasangan) => ['interpolate', ['linear'], ['zoom'], ...pasangan]
 const LEBAR_JALAN = zoom(6, 3.5, 9, 5.5, 12, 8, 15, 12, 18, 17);
 const TEPI_JALAN = zoom(6, 5.5, 9, 7.5, 12, 10.5, 15, 15, 18, 21);
 const LEBAR_MARKA = zoom(6, 0.7, 9, 1.1, 12, 1.6, 15, 2.4, 18, 3.2);
-const LEBAR_IRIGASI = zoom(6, 2, 9, 2.6, 12, 3.4, 15, 4.5, 18, 6);
+// 2026-12-16 (Della): saluran irigasi setebal ruas jalan (tepi putih + badan), bedanya hanya tanpa marka tengah.
+const LEBAR_IRIGASI = LEBAR_JALAN;
 const HOVER = ['boolean', ['feature-state', 'hover'], false];
 const TIDAK_ADA = ['==', ['get', 'KODE_RUAS'], ''];
-/** Kilau ruas/saluran yang BARU berubah (kabar seketika, 2026-12-16): ungu, beda dari warna status & sorotan pilih. */
+/**
+ * Kilau ruas/saluran yang BARU berubah (kabar seketika, 2026-12-16; hanya admin): ungu PEJAL bertepi lembut seperti hover
+ * (warna transparan menumpuk di tikungan jadi bercak). Denyut = warna bergeser halus antara dua ungu pejal, bukan keburaman.
+ */
 export const WARNA_BARU = '#7C3AED';
+export const WARNA_BARU_MUDA = '#DDD6FE';
+export const WARNA_BARU_TUA = '#A78BFA';
 
 /**
  * Fitur peta untuk ruas yang `tampil`: garis dari GeoJSON iServer bila ada, selain itu titik perkiraan (lat/lon).
@@ -63,9 +69,9 @@ export function addRuasLayer(map, { garis = KOSONG, titik = KOSONG } = {}, { onC
   map.addSource(SRC_TITIK, { type: 'geojson', data: titik, promoteId: 'KODE_RUAS' });
   const lapis = (def) => map.addLayer(def);
   const bulat = { 'line-cap': 'round', 'line-join': 'round' };
-  // kilau ruas yang baru berubah (2026-12-16): pita ungu lebar & kabur paling bawah, berdenyut (lihat denyutBaru)
+  // kilau ruas yang baru berubah (2026-12-16): pita ungu pejal bertepi lembut paling bawah (bentuk sama dengan hover), berdenyut warna
   lapis({ id: 'ruas-baru', type: 'line', source: SRC, filter: TIDAK_ADA, layout: bulat,
-    paint: { 'line-color': WARNA_BARU, 'line-width': zoom(6, 20, 12, 28, 18, 40), 'line-blur': 6, 'line-opacity': 0.75 } });
+    paint: { 'line-color': WARNA_BARU_TUA, 'line-width': zoom(6, 16, 12, 24, 18, 36), 'line-blur': 2 } });
   // sorotan ruas terpilih: pita biru tosca neon di bawah semua garis
   lapis({ id: 'ruas-hilite', type: 'line', source: SRC, filter: ['==', ['get', 'KODE_RUAS'], ''], layout: bulat,
     paint: { 'line-color': WARNA_PILIH, 'line-width': zoom(6, 13, 12, 20, 18, 30), 'line-opacity': 0.9 } });
@@ -75,13 +81,13 @@ export function addRuasLayer(map, { garis = KOSONG, titik = KOSONG } = {}, { onC
   lapis({ id: 'ruas-hover', type: 'line', source: SRC, layout: bulat,
     paint: { 'line-color': WARNA_HOVER, 'line-width': zoom(6, 14, 12, 21, 18, 32), 'line-blur': 2, 'line-opacity': ['case', HOVER, 1, 0] } });
   // Jalan: tepi putih (pemisah dari peta dasar) → badan warna status → marka tengah putih putus-putus
-  lapis({ id: 'ruas-casing', type: 'line', source: SRC, filter: BUKAN_IRIGASI, layout: bulat,
+  lapis({ id: 'ruas-casing', type: 'line', source: SRC, layout: bulat, // tepi putih jalan & saluran (2026-12-16)
     paint: { 'line-color': '#FFFFFF', 'line-width': TEPI_JALAN, 'line-opacity': 0.95 } });
   lapis({ id: 'ruas-line', type: 'line', source: SRC, filter: BUKAN_IRIGASI, layout: bulat,
     paint: { 'line-color': colorExpr, 'line-width': LEBAR_JALAN } });
   lapis({ id: 'ruas-marka', type: 'line', source: SRC, filter: BUKAN_IRIGASI, layout: { 'line-cap': 'butt', 'line-join': 'round' },
     paint: { 'line-color': '#FFFFFF', 'line-width': LEBAR_MARKA, 'line-dasharray': [4, 3.5], 'line-opacity': zoom(10, 0, 11.5, 1) } });
-  // Irigasi: garis tegas tipis warna status (tanpa putus-putus)
+  // Irigasi: garis tegas warna status setebal jalan (tanpa marka putus-putus)
   lapis({ id: 'ruas-line-irigasi', type: 'line', source: SRC, filter: IRIGASI, layout: bulat,
     paint: { 'line-color': colorExpr, 'line-width': LEBAR_IRIGASI } });
   // area klik tak terlihat yang lebih lebar dari garis (saluran tipis tetap mudah diklik)
@@ -89,7 +95,7 @@ export function addRuasLayer(map, { garis = KOSONG, titik = KOSONG } = {}, { onC
     paint: { 'line-color': 'rgba(0,0,0,0)', 'line-width': zoom(6, 14, 12, 20, 18, 28) } });
   // Titik perkiraan: kilau baru berubah → sorotan → cincin tebal warna status → isi warna jenis (tanpa celah putih)
   lapis({ id: 'ruas-titik-baru', type: 'circle', source: SRC_TITIK, filter: TIDAK_ADA,
-    paint: { 'circle-radius': zoom(6, 20, 12, 26, 18, 34), 'circle-color': WARNA_BARU, 'circle-blur': 0.55, 'circle-opacity': 0.75 } });
+    paint: { 'circle-radius': zoom(6, 15, 12, 20, 18, 26), 'circle-color': WARNA_BARU_TUA, 'circle-blur': 0.35 } });
   lapis({ id: 'ruas-titik-hilite', type: 'circle', source: SRC_TITIK, filter: ['==', ['get', 'KODE_RUAS'], ''],
     paint: { 'circle-radius': zoom(6, 14, 12, 19, 18, 26), 'circle-color': WARNA_PILIH, 'circle-opacity': 0.85 } });
   // hover titik (2026-12-15): cahaya tosca muda pejal di belakang cincin, sama dengan hover garis; ukuran titik tidak melompat.
@@ -137,11 +143,18 @@ export function sorotBaru(map, kode = []) {
   for (const id of ['ruas-baru', 'ruas-titik-baru']) if (map.getLayer(id)) map.setFilter(id, f);
 }
 
-/** Denyut kilau: `fase` 0–1 → keburaman 0,2–0,8. */
+/** Campur dua warna hex (`t` 0–1). */
+export function campurWarna(a, b, t) {
+  const x = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [p, q] = [x(a), x(b)];
+  return `#${p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Denyut kilau: `fase` 0–1 → warna pejal dari ungu muda ke ungu (tanpa transparansi → tidak berbercak). */
 export function denyutBaru(map, fase) {
-  const o = 0.2 + 0.6 * Math.max(0, Math.min(1, fase));
-  if (map.getLayer('ruas-baru')) map.setPaintProperty('ruas-baru', 'line-opacity', o);
-  if (map.getLayer('ruas-titik-baru')) map.setPaintProperty('ruas-titik-baru', 'circle-opacity', o);
+  const w = campurWarna(WARNA_BARU_MUDA, WARNA_BARU_TUA, Math.max(0, Math.min(1, fase)));
+  if (map.getLayer('ruas-baru')) map.setPaintProperty('ruas-baru', 'line-color', w);
+  if (map.getLayer('ruas-titik-baru')) map.setPaintProperty('ruas-titik-baru', 'circle-color', w);
 }
 
 /** Batas [[minX,minY],[maxX,maxY]] fitur yang lolos `pred` (LineString, MultiLineString, dll.); null bila kosong. */

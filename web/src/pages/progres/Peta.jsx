@@ -72,8 +72,20 @@ export default function Peta() {
   // ── Peta ──
   const [map, setMap] = useState(null);
   const layerSiap = useRef(false);
-  const tampil = useMemo(() => new Set(tersaring.map((r) => r.kode)), [tersaring]);
   const kodeDipilih = jenisPilih === 'ruas' ? nilaiPilih : '';
+  // Ruas/saluran terpilih selalu ikut tampil walau tersaring keluar (mis. dibuka dari notifikasi "Lihat di peta"), supaya bisa di-zoom.
+  const tampil = useMemo(() => {
+    const t = new Set(tersaring.map((r) => r.kode));
+    if (kodeDipilih) t.add(kodeDipilih);
+    return t;
+  }, [tersaring, kodeDipilih]);
+  // Isi legenda (garis & titik per jenis): filter jenis dipilih → jenis itu; "Jalan & irigasi" → jenis yang ada di data
+  // (pengawas: sesuai paket tugasnya), atau keduanya bila belum ada data.
+  const jenisAda = useMemo(() => {
+    if (filter.jenis) return [filter.jenis];
+    const ada = ['jalan', 'irigasi'].filter((j) => semua.some((r) => (r.jenis ?? 'jalan') === j));
+    return ada.length ? ada : ['jalan', 'irigasi'];
+  }, [semua, filter.jenis]);
   const fitur = useMemo(() => {
     // Legenda: "Jenis ruas" = garis, "Titik perkiraan" = titik; keduanya terpisah (map/ruasLayer.js → saringLapis).
     return saringLapis(susunFitur(geo.data, semua, tampil), lapis, kodeDipilih);
@@ -93,7 +105,7 @@ export default function Peta() {
     if (!map || !layerSiap.current) return;
     highlightRuas(map, ruasDipilih?.kode);
     if (ruasDipilih) fitTo(map, fitur, (f) => f.properties.KODE_RUAS === ruasDipilih.kode, { maxZoom: ruasDipilih.ada_garis ? 17 : 15 });
-  }, [map, ruasDipilih?.kode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, ruasDipilih?.kode, geo.data ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Kabar seketika (2026-12-16): ruas/saluran yang baru berubah berkilau ungu & berdenyut ±8 detik.
   const baru = useBaruBerubah();
@@ -104,10 +116,10 @@ export default function Peta() {
     sorotBaru(map, kode);
     if (!kode.length) return undefined;
     let id;
-    let terakhir = 0;
     const mulai = performance.now();
+    // tiap frame (bukan 20 fps) supaya denyut mulus; satu siklus ±1,8 detik
     const putar = (t) => {
-      if (t - terakhir > 50) { denyutBaru(map, (1 - Math.cos(((t - mulai) / 900) * Math.PI)) / 2); terakhir = t; }
+      denyutBaru(map, (1 - Math.cos(((t - mulai) / 900) * Math.PI)) / 2);
       id = requestAnimationFrame(putar);
     };
     id = requestAnimationFrame(putar);
@@ -149,7 +161,7 @@ export default function Peta() {
       </header>
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0"><MapView className="h-full w-full" onReady={onReady} /></div>
-        {!kecil && <div className="pointer-events-none absolute top-4 left-4"><Legend hitung={rk.perStatus} titik={rk.titik > 0} modul={modul} lapis={lapis} onLapis={setLapis} /></div>}
+        {!kecil && <div className="pointer-events-none absolute top-4 left-4"><Legend hitung={rk.perStatus} modul={modul} jenisAda={jenisAda} lapis={lapis} onLapis={setLapis} /></div>}
         {(data.error || geo.error) && (
           <p role="alert" className="absolute inset-x-4 top-4 rounded-xl bg-white px-4 py-2.5 text-sm text-rambu shadow">
             {data.error ? `Data ${I.satuan} tidak bisa dimuat: ${data.error.message}` : `Garis peta tidak bisa dimuat (${geo.error.message}); ${I.satuan} tampil sebagai titik perkiraan.`}

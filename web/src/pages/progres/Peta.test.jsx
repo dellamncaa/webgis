@@ -97,8 +97,10 @@ describe('Peta', () => {
   });
 
   it('legenda mode Semua: centang Ruas jalan / Saluran irigasi untuk menampilkan-menyembunyikan lapisan', async () => {
+    dataSemua = DATA_SEMUA;
     tampil();
-    await screen.findByRole('button', { name: /Paket 1/ });
+    await screen.findByRole('button', { name: /Paket Daerah Irigasi 1/ });
+    expect(screen.getByRole('checkbox', { name: /Ruas jalan/ })).toBeChecked();
     const cek = screen.getByRole('checkbox', { name: /Saluran irigasi/ });
     expect(cek).toBeChecked();
     fireEvent.click(cek);
@@ -106,6 +108,47 @@ describe('Peta', () => {
     expect(screen.getByText('Status preservasi')).toBeInTheDocument();
     expect(screen.getByText('Jenis ruas')).toBeInTheDocument();
     expect(screen.queryByText(/bingkai garis|· warna/)).not.toBeInTheDocument();
+    dataSemua = DATA;
+  });
+
+  it('legenda (2026-12-16): kotak tampil/sembunyi garis tetap ada walau hanya satu jenis; pengawas mengikuti jenis paket tugasnya', async () => {
+    dataSemua = DATA_SEMUA;
+    // pengawas jalan saja → hanya "Ruas jalan", tetap bisa disembunyikan
+    const a = tampil({ role: 'pengawas', paket_ids: [1] });
+    await screen.findByRole('button', { name: /Paket 1/ });
+    const jalan = screen.getByRole('checkbox', { name: /Ruas jalan/ });
+    expect(screen.queryByRole('checkbox', { name: /Saluran irigasi/ })).toBeNull();
+    fireEvent.click(jalan);
+    expect(jalan).not.toBeChecked();
+    a.unmount();
+    // pengawas irigasi saja → hanya "Saluran irigasi"
+    const b = tampil({ role: 'pengawas', paket_ids: [101] });
+    await screen.findByRole('button', { name: /Paket Daerah Irigasi 1/ });
+    expect(screen.getByRole('checkbox', { name: /Saluran irigasi/ })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Ruas jalan/ })).toBeNull();
+    b.unmount();
+    // pengawas keduanya → keduanya
+    tampil({ role: 'pengawas', paket_ids: [1, 101] });
+    await screen.findByRole('button', { name: /Paket Daerah Irigasi 1/ });
+    expect(screen.getByRole('checkbox', { name: /Saluran irigasi/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Ruas jalan/ })).toBeInTheDocument();
+    dataSemua = DATA;
+  });
+
+  it('legenda: pengawas jalan memilih filter Irigasi (dan sebaliknya) → garis & titik perkiraan jenis itu tetap dijelaskan', async () => {
+    const a = tampil({ role: 'pengawas', paket_ids: [1], url: '/peta?jenis=irigasi' });
+    expect(await screen.findByRole('checkbox', { name: /Saluran irigasi/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Titik perkiraan saluran irigasi' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Ruas jalan/ })).toBeNull();
+    a.unmount();
+    tampil({ role: 'pengawas', paket_ids: [101], url: '/peta?jenis=jalan' });
+    expect(await screen.findByRole('checkbox', { name: /Ruas jalan/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Titik perkiraan ruas jalan' })).toBeInTheDocument();
+  });
+
+  it('filter satu jenis (admin): kotak tampil/sembunyi garis tetap ada', async () => {
+    tampil({ url: '/peta?jenis=jalan', role: 'admin' });
+    expect(await screen.findByRole('checkbox', { name: /Ruas jalan/ })).toBeChecked();
   });
 
   it('legenda: titik perkiraan ruas jalan & saluran irigasi bisa ditampilkan/disembunyikan terpisah', async () => {

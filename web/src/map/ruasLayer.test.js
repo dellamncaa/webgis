@@ -140,12 +140,14 @@ describe('sorotBaru & denyutBaru (kabar seketika 2026-12-16)', () => {
     sorotBaru(m, []);
     expect(m.filter['ruas-baru']).toEqual(['==', ['get', 'KODE_RUAS'], '']);
   });
-  it('denyut mengatur keburaman 0,2–0,8', async () => {
-    const { denyutBaru } = await import('./ruasLayer.js');
+  it('denyut = warna pejal ungu muda → ungu (tanpa transparansi, supaya tidak berbercak di tikungan)', async () => {
+    const { denyutBaru, WARNA_BARU_MUDA, WARNA_BARU_TUA, campurWarna } = await import('./ruasLayer.js');
     const m = petaPalsu();
     denyutBaru(m, 0);
-    expect(m.paint['ruas-baru.line-opacity']).toBeCloseTo(0.2);
+    expect(m.paint['ruas-baru.line-color']).toBe(WARNA_BARU_MUDA.toLowerCase());
     denyutBaru(m, 1);
-    expect(m.paint['ruas-titik-baru.circle-opacity']).toBeCloseTo(0.8);
+    expect(m.paint['ruas-titik-baru.circle-color']).toBe(WARNA_BARU_TUA.toLowerCase());
+    expect(campurWarna('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(Object.keys(m.paint).some((k) => k.includes('opacity'))).toBe(false);
   });
 });

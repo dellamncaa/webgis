@@ -11,8 +11,10 @@ import { apiFetch, TAB_ID } from '../api/client.js';
  *  - Halaman lihat (Peta, Tabel, Dashboard, Riwayat isian, Ruas saya): data dimuat ulang langsung.
  *  - Halaman isi (form realisasi, Geometri garis, Pengaturan): data hanya ditandai usang (dimuat saat halaman dibuka lagi),
  *    supaya isian yang sedang diketik tidak berubah.
- *  - Ruas/saluran yang baru berubah disorot sebentar (SOROT_MS) di peta & tabel, plus notifikasi kecil (kecuali perubahan
- *    dari tab ini sendiri).
+ *  - KHUSUS ADMIN (permintaan Della 2026-12-16): ruas/saluran yang baru berubah disorot sebentar (SOROT_MS) di peta & tabel,
+ *    plus notifikasi kecil (kecuali perubahan dari tab ini sendiri). Pengawas & pemantau hanya mendapat data terbaru, tanpa tanda
+ *    apa yang berubah (pemantau sekadar memantau keseluruhan). "Lihat di peta" hanya memilih & zoom ke ruasnya;
+ *    filter yang sedang dipakai tidak diganti (jenis hanya dikosongkan bila ruasnya beda jenis dengan filter).
  *  - Koneksi putus (HP tidur, jaringan) → browser menyambung ulang sendiri; saat tersambung lagi semua data dimuat ulang
  *    karena kabar selama putus tidak bisa diulang.
  */
@@ -87,6 +89,7 @@ export function PerubahanProvider({ children, user, buatSumber }) {
   }, []);
 
   const userId = user?.id;
+  const admin = user?.role === 'admin';
   useEffect(() => {
     const buat = buatSumber ?? (typeof EventSource === 'undefined' ? null : (url) => new EventSource(url));
     if (!userId || !buat) { setStatus('mati'); return undefined; }
@@ -106,6 +109,7 @@ export function PerubahanProvider({ children, user, buatSumber }) {
     const terima = (p) => {
       antre.push(p);
       if (!timerJeda) timerJeda = setTimeout(proses, JEDA_MS);
+      if (!admin) return;
       sorot(kodeDari(p));
       if (p.asal !== TAB_ID) tampilkan(p);
     };
@@ -138,7 +142,7 @@ export function PerubahanProvider({ children, user, buatSumber }) {
       clearTimeout(timerUlang);
       es?.close();
     };
-  }, [userId, buatSumber, muatUlang, sorot, tampilkan]);
+  }, [userId, admin, buatSumber, muatUlang, sorot, tampilkan]);
 
   const nilai = useMemo(() => ({ baru, status }), [baru, status]);
   const tutup = useCallback((id) => setKabar((k) => k.filter((x) => x.id !== id)), []);
@@ -151,8 +155,22 @@ export function PerubahanProvider({ children, user, buatSumber }) {
 }
 
 /** Notifikasi kecil: HP di atas (navigasi ada di bawah), desktop di kanan bawah. */
+/**
+ * Alamat "Lihat di peta": di halaman Peta filter yang sedang dipakai tetap (hanya `pilih` diganti → zoom ke ruasnya);
+ * dari halaman lain langsung ke peta semua jenis. Filter jenis dikosongkan hanya bila ruasnya beda jenis (kalau tidak, garisnya
+ * tidak dimuat dan tidak bisa di-zoom).
+ */
+export function alamatLihatPeta({ pathname, search }, { kode, jenis }) {
+  const sp = new URLSearchParams(pathname === '/peta' ? search : '');
+  const j = sp.get('jenis');
+  if (j && j !== jenis) sp.delete('jenis');
+  sp.set('pilih', `ruas:${kode}`);
+  return `/peta?${sp.toString()}`;
+}
+
 function DaftarKabar({ kabar, onTutup }) {
   const navigate = useNavigate();
+  const lokasi = useLocation();
   if (!kabar.length) return null;
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-3 top-3 z-[60] flex flex-col items-stretch gap-2 md:inset-x-auto md:top-auto md:right-5 md:bottom-5 md:w-[360px]">
@@ -164,7 +182,7 @@ function DaftarKabar({ kabar, onTutup }) {
             <p className="mt-0.5 truncate text-xs text-redup">{k.sub}</p>
             {k.kode && (
               <button type="button" className="mt-1.5 text-xs font-semibold text-pemprov hover:underline"
-                onClick={() => { onTutup(k.id); navigate(`/peta?${k.jenis === 'jalan' || k.jenis === 'irigasi' ? `jenis=${k.jenis}&` : ''}pilih=${encodeURIComponent(`ruas:${k.kode}`)}`); }}>
+                onClick={() => { onTutup(k.id); navigate(alamatLihatPeta(lokasi, k)); }}>
                 Lihat di peta
               </button>
             )}
