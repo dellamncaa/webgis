@@ -5,7 +5,8 @@ import MapView from '../../map/MapView.jsx';
 import Legend from '../../map/Legend.jsx';
 import { loadGeometry } from '../../map/sources.js';
 import { istilah, ModulKonteks, modulDariFilter } from '../../lib/modul.jsx';
-import { addRuasLayer, fitTo, highlightRuas, saringLapis, susunFitur, updateRuas } from '../../map/ruasLayer.js';
+import { addRuasLayer, denyutBaru, fitTo, highlightRuas, saringLapis, sorotBaru, susunFitur, updateRuas } from '../../map/ruasLayer.js';
+import { useBaruBerubah } from '../../realtime/Perubahan.jsx';
 import { Card, PageHeader } from '../../components/ui.jsx';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { bacaFilter, tulisFilter, saring, ringkas, judulPeta, formatBulan, bolehIsi, hanyaTugas, ruasTugas, daftarPaket, daftarKab } from '../../progres/filter.js';
@@ -93,6 +94,25 @@ export default function Peta() {
     highlightRuas(map, ruasDipilih?.kode);
     if (ruasDipilih) fitTo(map, fitur, (f) => f.properties.KODE_RUAS === ruasDipilih.kode, { maxZoom: ruasDipilih.ada_garis ? 17 : 15 });
   }, [map, ruasDipilih?.kode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Kabar seketika (2026-12-16): ruas/saluran yang baru berubah berkilau ungu & berdenyut ±8 detik.
+  const baru = useBaruBerubah();
+  const kunciBaru = [...baru].sort().join('|');
+  useEffect(() => {
+    if (!map || !layerSiap.current) return undefined;
+    const kode = kunciBaru ? kunciBaru.split('|') : [];
+    sorotBaru(map, kode);
+    if (!kode.length) return undefined;
+    let id;
+    let terakhir = 0;
+    const mulai = performance.now();
+    const putar = (t) => {
+      if (t - terakhir > 50) { denyutBaru(map, (1 - Math.cos(((t - mulai) / 900) * Math.PI)) / 2); terakhir = t; }
+      id = requestAnimationFrame(putar);
+    };
+    id = requestAnimationFrame(putar);
+    return () => cancelAnimationFrame(id);
+  }, [map, kunciBaru, fitur]);
 
   const judul = judulPeta({
     bulanLabel: formatBulan(data.data?.bulan),

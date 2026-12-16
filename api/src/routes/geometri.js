@@ -7,6 +7,7 @@ import { bagianGaris, keFid } from '../iserver/wfs.js';
 import { sinkronTitikPerkiraan } from '../services/titikPerkiraan.js';
 import { BATAS_JARAK, cekLokasiGaris } from '../services/jarakGaris.js';
 import { pasangkanTerdekat } from '../services/pasangLokasi.js';
+import { asalTab } from '../realtime/perubahan.js';
 
 /**
  * /api/admin/geometri/jalan (= /api/admin/geometri, 2026-12-11) dan /api/admin/geometri/irigasi (2026-12-14), khusus admin:
@@ -94,9 +95,12 @@ export const PROFIL_GEOMETRI = {
  * @param {{pool: import('pg').Pool, getRuasGeo: Function & {segarkan?: Function}, wfs?: object|null, wfsUrl?: string|null,
  *   sumber?: string, logger?: object}} deps
  */
-export function geometriRouter({ pool, getRuasGeo, profil = PROFIL_GEOMETRI.jalan, wfs = null, wfsTitik = null, wfsUrl = null, sumber = 'file', logger }) {
+export function geometriRouter({ pool, getRuasGeo, profil = PROFIL_GEOMETRI.jalan, wfs = null, wfsTitik = null, wfsUrl = null, sumber = 'file', logger, umumkan = async () => {} }) {
   const r = Router();
   const { sebut, Sebut, kolomKode } = profil;
+  // 2026-12-16: kabar seketika ke layar lain (peta memuat ulang garis). Satu kabar per aksi, berisi kode yang berubah.
+  const kabarGaris = (req, aksi, kode) => umumkan({ tipe: 'geometri', jenis: profil.jenis, aksi, kode: kode.slice(0, 20).join(','),
+    jumlah: kode.length, oleh: req.user.nama, oleh_id: req.user.id, asal: asalTab(req) });
 
   /** Sinkron titik perkiraan; gagal tidak menggagalkan simpan garis (hasilnya dilaporkan ke admin). */
   const sinkronTitik = async () => {
@@ -301,6 +305,7 @@ export function geometriRouter({ pool, getRuasGeo, profil = PROFIL_GEOMETRI.jala
     }
     getRuasGeo.segarkan?.();
     const berhasil = hasil.filter((h) => h.ok).length;
+    if (berhasil) await kabarGaris(req, 'simpan', hasil.filter((h) => h.ok).map((h) => h.kode));
     res.status(berhasil ? 200 : 400).json({ berhasil, gagal: b.items.length - berhasil, hasil });
   });
 
@@ -315,6 +320,7 @@ export function geometriRouter({ pool, getRuasGeo, profil = PROFIL_GEOMETRI.jala
     getRuasGeo.segarkan?.();
     await audit(pool, { userId: req.user.id, aksi: 'geometri_ruas', objek: 'ruas', objekId: kode, ip: req.ip,
       data: { jenis: profil.jenis, aksi: 'hapus', fid: lama.map((x) => x.fid) } });
+    await kabarGaris(req, 'hapus', [kode]);
     res.json({ dihapus: lama.length });
   });
 
@@ -354,6 +360,7 @@ export function geometriRouter({ pool, getRuasGeo, profil = PROFIL_GEOMETRI.jala
     }
     getRuasGeo.segarkan?.();
     const berhasil = hasil.filter((h) => h.ok).length;
+    if (berhasil) await kabarGaris(req, 'lengkapi', hasil.filter((h) => h.ok).map((h) => h.kode));
     res.status(berhasil ? 200 : 400).json({ berhasil, gagal: p.data.items.length - berhasil, hasil });
   });
 
@@ -382,6 +389,7 @@ export function geometriRouter({ pool, getRuasGeo, profil = PROFIL_GEOMETRI.jala
     }
     getRuasGeo.segarkan?.();
     const berhasil = hasil.filter((h) => h.ok).length;
+    if (berhasil) await kabarGaris(req, 'samakan', hasil.filter((h) => h.ok).map((h) => h.kode));
     res.status(berhasil ? 200 : 400).json({ berhasil, gagal: fids.data.length - berhasil, hasil });
   });
 

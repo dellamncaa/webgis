@@ -4,6 +4,7 @@ import { ApiError } from '../util/errors.js';
 import { requireRole } from '../auth/middleware.js';
 import { muatKisi, keCsvLebar, bacaCsv, periksa, simpanBatch, riwayatRencana } from '../services/rencanaBatch.js';
 import { ambilFoto, bacaFoto, MAKS_FOTO } from '../services/foto.js';
+import { asalTab } from '../realtime/perubahan.js';
 import { bulanTersedia, getRules, kurvaS, listRuasJalan, riwayatRuas, ringkasPaket, ruasSaya, aktivitasBulan, keBulan, jendelaBulan, simpanRealisasi, simpanRencana, sqlJenis } from '../services/progres.js';
 
 const POLA_BULAN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -53,7 +54,7 @@ export const metaHandler = (pool) => async (req, res) => {
  * /api/semua (null = jalan + irigasi). Isinya sama persis untuk ketiganya. Dipasang di belakang requireLogin.
  * @param {{pool: import('pg').Pool, getGeo: () => Promise<object>, jenis?: 'jalan'|'irigasi'|null, logger?: object, now?: () => Date}} deps
  */
-export function progresRouter({ pool, getGeo, jenis = 'jalan', logger, now = () => new Date() }) {
+export function progresRouter({ pool, getGeo, jenis = 'jalan', logger, now = () => new Date(), umumkan = async () => {} }) {
   const r = Router();
   const L = SEBUTAN[jenis ?? 'semua'];
 
@@ -133,7 +134,15 @@ export function progresRouter({ pool, getGeo, jenis = 'jalan', logger, now = () 
     const ruas = (await listRuasJalan(pool, { bulan: b.periode, kodeBergaris: kode, rules, paketIds: [b.paket_id], jenis }))
       .find((x) => x.kode === b.ruas_kode);
     res.status(201).json({ ruas });
+    return ruas;
   };
+
+  /** 2026-12-16: kabar seketika (SSE) ke layar lain setelah realisasi/rencana tersimpan. Ringkasan saja, bukan data lengkap. */
+  const kabarIsian = (req, tipe, b, ruas, nilai) => umumkan({
+    tipe, jenis: ruas?.jenis ?? jenis ?? 'jalan', kode: b.ruas_kode, nama: ruas?.nama ?? b.ruas_kode,
+    paket_id: b.paket_id, paket_nama: ruas?.paket?.nama ?? null, periode: b.periode, nilai, status: ruas?.status ?? null,
+    oleh: req.user.nama, oleh_id: req.user.id, asal: asalTab(req),
+  });
 
   r.post('/realisasi', requireRole('pengawas', 'admin'), async (req, res) => {
     const b = parse(bodyRealisasi, req.body);
@@ -150,7 +159,7 @@ export function progresRouter({ pool, getGeo, jenis = 'jalan', logger, now = () 
     } catch (e) {
       throw terjemah(e, 'Isi alasan koreksi: bulan ini sudah pernah diisi', L);
     }
-    await kirimRuas(req, res, b);
+    await kabarIsian(req, 'realisasi', b, await kirimRuas(req, res, b), b.realisasi_fisik);
   });
 
   r.post('/rencana', requireRole('admin'), async (req, res) => {
@@ -160,7 +169,7 @@ export function progresRouter({ pool, getGeo, jenis = 'jalan', logger, now = () 
     } catch (e) {
       throw terjemah(e, 'Isi alasan perubahan rencana (mis. Adendum 1)', L);
     }
-    await kirimRuas(req, res, b);
+    await kabarIsian(req, 'rencana', b, await kirimRuas(req, res, b), b.rencana_fisik);
   });
 
   // ── Admin: rencana per batch (2026-12-15) — pilih paket → ubah (edit langsung / CSV) → periksa → yakin simpan → riwayat ──
@@ -202,11 +211,17 @@ export function progresRouter({ pool, getGeo, jenis = 'jalan', logger, now = () 
   r.post('/rencana/simpan', requireRole('admin'), async (req, res) => {
     const b = parse(isianBatch, req.body);
     const { baris, galat } = bacaIsian(b);
+    let hasil;
     try {
-      res.status(201).json(await simpanBatch(pool, req.user, { baris, galat, cara: b.cara, alasan: b.alasan, jenis, ip: req.ip }));
+      hasil = await simpanBatch(pool, req.user, { baris, galat, cara: b.cara, alasan: b.alasan, jenis, ip: req.ip });
     } catch (e) {
       if (e.galat) return res.status(400).json({ error: { code: e.code, message: e.message }, galat: e.galat });
       throw e;
+    }
+    res.status(201).json(hasil);
+    if (hasil?.disimpan > 0) {
+      await umumkan({ tipe: 'rencana_batch', jenis: jenis ?? 'semua', jumlah: hasil.disimpan,
+        paket_ids: [...new Set(baris.map((x) => x.paket_id))].slice(0, 60).join(','), oleh: req.user.nama, oleh_id: req.user.id, asal: asalTab(req) });
     }
   });
 

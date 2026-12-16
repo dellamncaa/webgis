@@ -7,6 +7,7 @@ import { DataContoh } from '../components/ui.jsx';
 import { useLayarKecil } from '../lib/useLayarKecil.js';
 import NavBawah from './NavBawah.jsx';
 import { KonfirmasiKeluar } from '../components/Konfirmasi.jsx';
+import { PenandaLangsung, PerubahanProvider } from '../realtime/Perubahan.jsx';
 
 export const ROLE_LABEL = { admin: 'Admin', pengawas: 'Pengawas', pemantau: 'Pemantau' };
 
@@ -62,15 +63,19 @@ export default function AppShell() {
     try { await logout(); } finally { setKeluarPending(false); }
     navigate('/login', { replace: true });
   };
+  // 2026-12-16: pembaruan seketika (SSE) untuk semua halaman setelah login — lihat realtime/Perubahan.jsx.
   if (kecil) {
     return (
+      <PerubahanProvider user={user}>
       <div className="flex h-dvh flex-col">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-16"><Outlet /></div>
         <NavBawah role={user.role} />
       </div>
+      </PerubahanProvider>
     );
   }
   return (
+    <PerubahanProvider user={user}>
     <div className="flex h-dvh flex-col lg:flex-row">
       <nav aria-label="Menu utama"
         className="flex shrink-0 items-center gap-3 overflow-x-auto border-b border-garis bg-white px-4 py-2.5 lg:w-[248px] lg:flex-col lg:items-stretch lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-4 lg:py-[22px]">
@@ -79,6 +84,7 @@ export default function AppShell() {
           <div className="leading-tight">
             <p className="text-base font-extrabold tracking-tight">SIMPRES</p>
             <p className="hidden text-[11px] text-redup lg:block">Bappelitbangda Sulsel</p>
+            <PenandaLangsung className="hidden lg:inline-flex" />
           </div>
           {meta.data?.contoh && <span className="ml-1 lg:hidden"><DataContoh /></span>}
         </div>
@@ -112,5 +118,6 @@ export default function AppShell() {
       </div>
       {tanyaKeluar && <KonfirmasiKeluar pending={keluarPending} onYa={keluar} onBatal={() => setTanyaKeluar(false)} />}
     </div>
+    </PerubahanProvider>
   );
 }

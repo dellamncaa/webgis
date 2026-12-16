@@ -43,7 +43,7 @@ describe('apiFetch dengan teks (CSV)', () => {
     vi.stubGlobal('fetch', f);
     const e = await apiFetch('/api/x', { method: 'POST', teks: 'a;b\n1;2', contentType: 'text/csv' }).catch((x) => x);
     expect(f.mock.calls[0][1].body).toBe('a;b\n1;2');
-    expect(f.mock.calls[0][1].headers).toEqual({ 'content-type': 'text/csv' });
+    expect(f.mock.calls[0][1].headers).toEqual({ 'content-type': 'text/csv', 'x-simpres-tab': expect.any(String) });
     expect(e).toBeInstanceOf(ApiRequestError);
     expect(e.data.galat).toEqual([{ no: 2, pesan: 'x' }]);
     vi.unstubAllGlobals();

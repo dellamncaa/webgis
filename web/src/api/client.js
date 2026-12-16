@@ -9,6 +9,16 @@ export class ApiRequestError extends Error {
 }
 export class UnauthenticatedError extends ApiRequestError {}
 
+/**
+ * Id acak per tab browser (2026-12-16). Dikirim pada permintaan yang mengubah data (header `x-simpres-tab`) dan dikembalikan
+ * server di kabar perubahan seketika, supaya tab yang menyimpan tidak memberi notifikasi untuk perubahannya sendiri.
+ */
+export const TAB_ID = (() => {
+  try { return globalThis.crypto?.randomUUID?.() ?? `tab-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`; } catch {
+    return `tab-${Math.random().toString(36).slice(2)}`;
+  }
+})();
+
 let onUnauthenticated = () => {};
 export function setUnauthenticatedHandler(fn) {
   onUnauthenticated = fn;
@@ -24,6 +34,7 @@ export async function apiFetch(path, { method = 'GET', body, teks, contentType =
   let isi;
   if (teks !== undefined) { headers = { 'content-type': contentType }; isi = teks; }
   else if (body !== undefined) { headers = { 'content-type': 'application/json' }; isi = JSON.stringify(body); }
+  if (method !== 'GET') headers = { ...headers, 'x-simpres-tab': TAB_ID };
   let res;
   try {
     res = await fetch(path, { method, credentials: 'same-origin', headers, body: isi });

@@ -81,3 +81,23 @@ body { @apply bg-kapur font-sans text-aspal antialiased; }
 .maplibregl-ctrl-group { border-radius: 12px !important; box-shadow: 0 4px 16px rgba(23,43,77,.12) !important; overflow: hidden; }
 .maplibregl-ctrl-group button { width: 34px !important; height: 34px !important; }
 .maplibregl-ctrl-scale { border-color: #667085 !important; color: #344054 !important; background: rgba(255,255,255,.85) !important; border-radius: 0 0 4px 4px; }
+
+/* ── Pembaruan seketika (2026-12-16, realtime/Perubahan.jsx) ── */
+/* baris/kartu ruas yang baru berubah: kilau ungu yang memudar (±8 detik) */
+/* tanpa langkah 100%: warna & bayangan kembali ke milik elemen sendiri (baris tabel transparan, kartu HP putih) */
+@keyframes sorot-baru {
+  0%, 30% { background-color: #EDE7FE; box-shadow: inset 3px 0 0 #7C3AED; }
+}
+.sorot-baru { animation: sorot-baru 8s ease-out; }
+/* notifikasi masuk */
+@keyframes kabar-masuk { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.kabar-masuk { animation: kabar-masuk .25s ease-out both; }
+/* titik hijau "Langsung" berdenyut pelan */
+@keyframes titik-hidup { 0%, 100% { box-shadow: 0 0 0 0 rgb(35 122 87 / .45); } 50% { box-shadow: 0 0 0 4px rgb(35 122 87 / 0); } }
+.titik-hidup { animation: titik-hidup 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  /* tanpa animasi: sorotan diam, hilang sendiri saat kode keluar dari daftar "baru berubah" */
+  .sorot-baru { animation: none; background-color: #EDE7FE; box-shadow: inset 3px 0 0 #7C3AED; }
+  .kabar-masuk, .titik-hidup { animation: none; }
+}
+

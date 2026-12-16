@@ -17,6 +17,7 @@ import { penggunaRouter } from './routes/pengguna.js';
 import { progresRouter, metaHandler } from './routes/progres.js';
 import { geometriRouter, PROFIL_GEOMETRI } from './routes/geometri.js';
 import { createWfsClient, createWfsFeatureSource } from './iserver/wfs.js';
+import { createPerubahanHub } from './realtime/perubahan.js';
 
 // Sesi (spec 2026-12-06 §9): tanpa "ingat saya" → cookie sesi browser + habis setelah 2 jam tidak aktif;
 // dengan "ingat saya" → 7 hari sejak masuk (diatur di auth/routes.js, dicek di auth/middleware.js).
@@ -26,9 +27,10 @@ const DEFAULT_WEB_DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url
 
 /**
  * Membuat aplikasi Express. Semua dependensi disuntikkan agar mudah diuji.
- * @param {{config: object, pool?: import('pg').Pool, sessionStore?: object, iserverToken?: object, iserverFetch?: typeof fetch, webDist?: string, logger?: object, now?: () => Date}} deps
+ * @param {{config: object, pool?: import('pg').Pool, sessionStore?: object, iserverToken?: object, iserverFetch?: typeof fetch, webDist?: string, logger?: object, now?: () => Date, perubahan?: object}} deps
+ * Hub kabar seketika (SSE) tersedia di `app.locals.perubahan` (test memanggil `.tutup()`).
  */
-export function createApp({ config, pool, sessionStore, iserverToken, iserverFetch, webDist = DEFAULT_WEB_DIST, geoRuasFile = DEFAULT_GEO_RUAS, geoSaluranFile = null, logger = createLogger({ silent: config.nodeEnv === 'test' }), now = () => new Date() }) {
+export function createApp({ config, pool, sessionStore, iserverToken, iserverFetch, webDist = DEFAULT_WEB_DIST, geoRuasFile = DEFAULT_GEO_RUAS, geoSaluranFile = null, logger = createLogger({ silent: config.nodeEnv === 'test' }), now = () => new Date(), perubahan }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
@@ -79,17 +81,24 @@ export function createApp({ config, pool, sessionStore, iserverToken, iserverFet
     const geo = createGeoSources({ config, pool, tokenManager, geoRuasFile, geoSaluranFile, logger, fetchFn: iserverFetch });
     geo.semua = gabungGeo([geo.ruas, geo.saluran], logger);
     app.use('/api/geo', requireLogin, geoRouter(geo));
+    // 2026-12-16: kabar perubahan seketika (SSE + PostgreSQL LISTEN/NOTIFY), lihat realtime/perubahan.js.
+    // Kabar garis dari proses API lain (mis. laptop ↔ server, DB sama) → cache garis di proses ini ikut dibuang.
+    const hub = perubahan || createPerubahanHub({ pool, logger,
+      saatKabar: (p) => { if (p.tipe === 'geometri') { geo.ruas.segarkan?.(); geo.saluran.segarkan?.(); } } });
+    app.locals.perubahan = hub;
+    const umumkan = hub.umumkan;
+    app.get('/api/perubahan', requireLogin, hub.handler);
     // Spec 2026-12-14: satu router progres yang sama untuk jalan, irigasi, dan gabungan (pemilih Jalan | Irigasi | Semua).
-    app.use('/api/jalan', requireLogin, progresRouter({ pool, getGeo: geo.ruas, jenis: 'jalan', logger, now }));
-    app.use('/api/irigasi', requireLogin, progresRouter({ pool, getGeo: geo.saluran, jenis: 'irigasi', logger, now }));
-    app.use('/api/semua', requireLogin, progresRouter({ pool, getGeo: geo.semua, jenis: null, logger, now }));
+    app.use('/api/jalan', requireLogin, progresRouter({ pool, getGeo: geo.ruas, jenis: 'jalan', logger, now, umumkan }));
+    app.use('/api/irigasi', requireLogin, progresRouter({ pool, getGeo: geo.saluran, jenis: 'irigasi', logger, now, umumkan }));
+    app.use('/api/semua', requireLogin, progresRouter({ pool, getGeo: geo.semua, jenis: null, logger, now, umumkan }));
     app.get('/api/meta', requireLogin, metaHandler(pool));
     app.use('/api/admin/pengguna', penggunaRouter(pool));
     const sumberGeo = config.geo?.source ?? 'file';
     const geometriIrigasi = geometriRouter({ pool, profil: PROFIL_GEOMETRI.irigasi, getRuasGeo: geo.saluran,
-      wfs: geo.wfsIrigasi ?? null, wfsTitik: null, wfsUrl: geo.wfsIrigasi?.endpoint ?? null, sumber: sumberGeo, logger });
+      wfs: geo.wfsIrigasi ?? null, wfsTitik: null, wfsUrl: geo.wfsIrigasi?.endpoint ?? null, sumber: sumberGeo, logger, umumkan });
     const geometriJalan = geometriRouter({ pool, profil: PROFIL_GEOMETRI.jalan, getRuasGeo: geo.ruas,
-      wfs: geo.wfs ?? null, wfsTitik: geo.wfsTitik ?? null, wfsUrl: geo.wfs?.endpoint ?? null, sumber: sumberGeo, logger });
+      wfs: geo.wfs ?? null, wfsTitik: geo.wfsTitik ?? null, wfsUrl: geo.wfs?.endpoint ?? null, sumber: sumberGeo, logger, umumkan });
     app.use('/api/admin/geometri/irigasi', requireRole('admin'), geometriIrigasi);
     app.use('/api/admin/geometri/jalan', requireRole('admin'), geometriJalan);
     app.use('/api/admin/geometri', requireRole('admin'), geometriJalan); // alamat lama (jalan)

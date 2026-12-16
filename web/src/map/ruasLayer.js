@@ -26,6 +26,9 @@ const TEPI_JALAN = zoom(6, 5.5, 9, 7.5, 12, 10.5, 15, 15, 18, 21);
 const LEBAR_MARKA = zoom(6, 0.7, 9, 1.1, 12, 1.6, 15, 2.4, 18, 3.2);
 const LEBAR_IRIGASI = zoom(6, 2, 9, 2.6, 12, 3.4, 15, 4.5, 18, 6);
 const HOVER = ['boolean', ['feature-state', 'hover'], false];
+const TIDAK_ADA = ['==', ['get', 'KODE_RUAS'], ''];
+/** Kilau ruas/saluran yang BARU berubah (kabar seketika, 2026-12-16): ungu, beda dari warna status & sorotan pilih. */
+export const WARNA_BARU = '#7C3AED';
 
 /**
  * Fitur peta untuk ruas yang `tampil`: garis dari GeoJSON iServer bila ada, selain itu titik perkiraan (lat/lon).
@@ -60,6 +63,9 @@ export function addRuasLayer(map, { garis = KOSONG, titik = KOSONG } = {}, { onC
   map.addSource(SRC_TITIK, { type: 'geojson', data: titik, promoteId: 'KODE_RUAS' });
   const lapis = (def) => map.addLayer(def);
   const bulat = { 'line-cap': 'round', 'line-join': 'round' };
+  // kilau ruas yang baru berubah (2026-12-16): pita ungu lebar & kabur paling bawah, berdenyut (lihat denyutBaru)
+  lapis({ id: 'ruas-baru', type: 'line', source: SRC, filter: TIDAK_ADA, layout: bulat,
+    paint: { 'line-color': WARNA_BARU, 'line-width': zoom(6, 20, 12, 28, 18, 40), 'line-blur': 6, 'line-opacity': 0.75 } });
   // sorotan ruas terpilih: pita biru tosca neon di bawah semua garis
   lapis({ id: 'ruas-hilite', type: 'line', source: SRC, filter: ['==', ['get', 'KODE_RUAS'], ''], layout: bulat,
     paint: { 'line-color': WARNA_PILIH, 'line-width': zoom(6, 13, 12, 20, 18, 30), 'line-opacity': 0.9 } });
@@ -81,7 +87,9 @@ export function addRuasLayer(map, { garis = KOSONG, titik = KOSONG } = {}, { onC
   // area klik tak terlihat yang lebih lebar dari garis (saluran tipis tetap mudah diklik)
   lapis({ id: 'ruas-klik', type: 'line', source: SRC, layout: bulat,
     paint: { 'line-color': 'rgba(0,0,0,0)', 'line-width': zoom(6, 14, 12, 20, 18, 28) } });
-  // Titik perkiraan: sorotan → cincin tebal warna status → isi warna jenis (tanpa celah putih)
+  // Titik perkiraan: kilau baru berubah → sorotan → cincin tebal warna status → isi warna jenis (tanpa celah putih)
+  lapis({ id: 'ruas-titik-baru', type: 'circle', source: SRC_TITIK, filter: TIDAK_ADA,
+    paint: { 'circle-radius': zoom(6, 20, 12, 26, 18, 34), 'circle-color': WARNA_BARU, 'circle-blur': 0.55, 'circle-opacity': 0.75 } });
   lapis({ id: 'ruas-titik-hilite', type: 'circle', source: SRC_TITIK, filter: ['==', ['get', 'KODE_RUAS'], ''],
     paint: { 'circle-radius': zoom(6, 14, 12, 19, 18, 26), 'circle-color': WARNA_PILIH, 'circle-opacity': 0.85 } });
   // hover titik (2026-12-15): cahaya tosca muda pejal di belakang cincin, sama dengan hover garis; ukuran titik tidak melompat.
@@ -121,6 +129,19 @@ export function highlightRuas(map, kode) {
   for (const id of ['ruas-hilite', 'ruas-titik-hilite']) {
     if (map.getLayer(id)) map.setFilter(id, ['==', ['get', 'KODE_RUAS'], kode ?? '']);
   }
+}
+
+/** Kilau ungu pada ruas/saluran yang baru berubah (`kode` = daftar KODE_RUAS; kosong = tidak ada). */
+export function sorotBaru(map, kode = []) {
+  const f = kode.length ? ['in', ['get', 'KODE_RUAS'], ['literal', [...kode]]] : TIDAK_ADA;
+  for (const id of ['ruas-baru', 'ruas-titik-baru']) if (map.getLayer(id)) map.setFilter(id, f);
+}
+
+/** Denyut kilau: `fase` 0–1 → keburaman 0,2–0,8. */
+export function denyutBaru(map, fase) {
+  const o = 0.2 + 0.6 * Math.max(0, Math.min(1, fase));
+  if (map.getLayer('ruas-baru')) map.setPaintProperty('ruas-baru', 'line-opacity', o);
+  if (map.getLayer('ruas-titik-baru')) map.setPaintProperty('ruas-titik-baru', 'circle-opacity', o);
 }
 
 /** Batas [[minX,minY],[maxX,maxY]] fitur yang lolos `pred` (LineString, MultiLineString, dll.); null bila kosong. */

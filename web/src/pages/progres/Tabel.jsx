@@ -14,6 +14,7 @@ import { useLayarKecil } from '../../lib/useLayarKecil.js';
 import { unduhCsv } from '../../progres/unduhCsv.js';
 import { FotoKecil } from '../../components/LihatFoto.jsx';
 import Halaman from '../../components/Halaman.jsx';
+import { useBaruBerubah } from '../../realtime/Perubahan.jsx';
 
 /** Urutan teks Indonesia (angka di dalam teks diurutkan sebagai angka). */
 const urutTeks = (a, b, id) => String(a.getValue(id)).localeCompare(String(b.getValue(id)), 'id', { numeric: true });
@@ -52,6 +53,7 @@ export default function Tabel() {
   const I = istilah(modul);
   const data = useProgres(filter.bulan, modul);
   const user = usePengguna();
+  const baru = useBaruBerubah(); // kabar seketika: baris yang baru berubah disorot sebentar
   const semua = useMemo(() => ruasTugas(data.data?.ruas ?? [], user), [data.data, user]); // pengawas: hanya paket tugasnya
   const [urut, setUrut] = useState([{ id: 'deviasi', desc: false }]);
   const [halaman, setHalaman] = useState({ pageIndex: 0, pageSize: 25 });
@@ -144,7 +146,8 @@ export default function Tabel() {
                 </thead>
                 <tbody>
                   {tampilHalaman.map((r) => (
-                    <tr key={`${r.paket.id}-${r.kode}`} onClick={() => buka(r)} className="cursor-pointer border-b border-garis align-top last:border-0 hover:bg-pemprov-muda">
+                    <tr key={`${r.paket.id}-${r.kode}`} onClick={() => buka(r)} data-baru={baru.has(r.kode) || undefined}
+                      className={`cursor-pointer border-b border-garis align-top last:border-0 hover:bg-pemprov-muda ${baru.has(r.kode) ? 'sorot-baru' : ''}`}>
                       <td className="whitespace-nowrap px-3 py-2.5 pl-4 text-xs text-redup">{r.paket.kode}</td>
                       <td className="whitespace-nowrap px-3 py-2.5"><TandaJenis jenis={r.jenis ?? 'jalan'} /></td>
                       <td className="min-w-[12rem] px-3 py-2.5 font-medium">{r.nama}</td>
@@ -167,7 +170,8 @@ export default function Tabel() {
             <ul className="space-y-2.5 md:hidden" aria-label={`Daftar ${I.satuan}`}>
               {tampilHalaman.map((r) => (
                 <li key={`${r.paket.id}-${r.kode}`} className="relative">
-                  <button type="button" onClick={() => buka(r)} className={`kartu w-full px-4 py-3 text-left ${r.foto ? 'pr-[4.5rem]' : ''}`}>
+                  <button type="button" onClick={() => buka(r)} data-baru={baru.has(r.kode) || undefined}
+                    className={`kartu w-full px-4 py-3 text-left ${r.foto ? 'pr-[4.5rem]' : ''} ${baru.has(r.kode) ? 'sorot-baru' : ''}`}>
                     <span className="flex items-start justify-between gap-3">
                       <span className="min-w-0">
                         <TandaJenis jenis={r.jenis ?? 'jalan'} className="mb-1" />

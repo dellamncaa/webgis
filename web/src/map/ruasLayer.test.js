@@ -124,3 +124,28 @@ describe('hover garis (2026-12-15)', () => {
     expect(m.state.at(-1)).toEqual(['C', true]);
   });
 });
+
+describe('sorotBaru & denyutBaru (kabar seketika 2026-12-16)', () => {
+  const petaPalsu = () => {
+    const m = { filter: {}, paint: {}, getLayer: (id) => ['ruas-baru', 'ruas-titik-baru'].includes(id),
+      setFilter(id, f) { m.filter[id] = f; }, setPaintProperty(id, k, v) { m.paint[`${id}.${k}`] = v; } };
+    return m;
+  };
+  it('menyaring kilau ke kode yang baru berubah; kosong = tidak ada', async () => {
+    const { sorotBaru } = await import('./ruasLayer.js');
+    const m = petaPalsu();
+    sorotBaru(m, ['A', 'B']);
+    expect(m.filter['ruas-baru']).toEqual(['in', ['get', 'KODE_RUAS'], ['literal', ['A', 'B']]]);
+    expect(m.filter['ruas-titik-baru']).toEqual(m.filter['ruas-baru']);
+    sorotBaru(m, []);
+    expect(m.filter['ruas-baru']).toEqual(['==', ['get', 'KODE_RUAS'], '']);
+  });
+  it('denyut mengatur keburaman 0,2–0,8', async () => {
+    const { denyutBaru } = await import('./ruasLayer.js');
+    const m = petaPalsu();
+    denyutBaru(m, 0);
+    expect(m.paint['ruas-baru.line-opacity']).toBeCloseTo(0.2);
+    denyutBaru(m, 1);
+    expect(m.paint['ruas-titik-baru.circle-opacity']).toBeCloseTo(0.8);
+  });
+});
